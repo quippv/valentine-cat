@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Be My Valentine?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #ffe4e6;
+            overflow: hidden; 
+            touch-action: none; 
+        }
+        h1 {
+            font-family: 'Pacifico', cursive;
+        }
+        .btn-transition {
+            transition: all 0.2s ease;
+        }
+        .heart-bg {
+            position: absolute;
+            color: rgba(255, 0, 100, 0.1);
+            animation: float 6s linear infinite;
+            z-index: -1;
+            user-select: none;
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+        .cat-tail {
+            animation: tailWag 2s infinite ease-in-out;
+            transform-origin: bottom center;
+        }
+        @keyframes tailWag {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        .heart-pulse {
+            transform-origin: center;
+            animation: pulse Heart 1.5s infinite ease-in-out;
+        }
+        @keyframes pulseHeart {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="h-[100dvh] w-screen flex flex-col items-center justify-center relative overflow-hidden">
+
+    <!-- Floating Background Hearts -->
+    <div id="hearts-container" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+
+    <!-- Main Card -->
+    <div id="main-card" class="bg-white/80 backdrop-blur-sm p-6 md:p-8 rounded-3xl shadow-2xl text-center max-w-[90%] md:max-w-md w-full border-4 border-pink-200 transform transition-all duration-500 hover:scale-105 flex flex-col items-center justify-center">
+        
+        <!-- Couple Cats SVG (Normal State) -->
+        <!-- Resized for mobile: h-32/w-40 on mobile, h-48/w-60 on desktop -->
+        <div class="mb-2 relative h-32 md:h-48 w-full flex items-center justify-center">
+            <svg class="w-40 h-40 md:w-60 md:h-60 transition-all duration-300" viewBox="0 0 200 150">
+                <!-- 
+                   COORDINATE FIX:
+                   ViewBox Width: 200. Center X: 100.
+                -->
+
+                <!-- Cat 1 (Left - Gray) -->
+                <g transform="translate(25, 40)">
+                    <path d="M25 80 Q25 40 50 40 Q75 40 75 80 L75 110 L25 110 Z" fill="#9ca3af" /> <!-- Body Gray -->
+                    <circle cx="50" cy="50" r="22" fill="#9ca3af" /> <!-- Head Gray -->
+                    <path d="M30 40 L25 15 L45 35 Z" fill="#9ca3af" /> <!-- Left Ear -->
+                    <path d="M70 40 L75 15 L55 35 Z" fill="#9ca3af" /> <!-- Right Ear -->
+                    <circle cx="43" cy="48" r="3" fill="#374151" /> <!-- Eye L -->
+                    <circle cx="57" cy="48" r="3" fill="#374151" /> <!-- Eye R -->
+                    <path d="M47 55 Q50 58 53 55" stroke="#374151" stroke-width="2" fill="none" /> <!-- Mouth -->
+                    <path class="cat-tail" d="M25 100 Q10 90 10 70" stroke="#9ca3af" stroke-width="6" fill="none" stroke-linecap="round" /> <!-- Tail -->
+                </g>
+
+                <!-- Cat 2 (Right - Calico) -->
+                <g transform="translate(85, 40)">
+                    <!-- Body Base -->
+                    <path d="M25 80 Q25 40 50 40 Q75 40 75 80 L75 110 L25 110 Z" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5" /> 
+                    <!-- Calico Patches Body -->
+                    <path d="M25 80 Q30 65 40 70 Q35 85 25 90 Z" fill="#f97316" /> <!-- Orange patch -->
+                    <path d="M60 110 L75 110 L75 85 Q65 95 60 110 Z" fill="#1f2937" /> <!-- Black patch -->
+
+                    <!-- Head Base -->
+                    <circle cx="50" cy="50" r="22" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5" /> 
+                    <!-- Calico Patches Head -->
+                    <path d="M28 50 A 22 22 0 0 1 45 30 L 45 50 Z" fill="#f97316" opacity="0.9"/> <!-- Orange patch head -->
+                    
+                    <!-- Ears -->
+                    <path d="M30 40 L25 15 L45 35 Z" fill="#f97316" /> <!-- Left Ear Orange -->
+                    <path d="M70 40 L75 15 L55 35 Z" fill="#1f2937" /> <!-- Right Ear Black -->
+                    
+                    <!-- Face -->
+                    <circle cx="43" cy="48" r="3" fill="#374151" /> <!-- Eye L -->
+                    <circle cx="57" cy="48" r="3" fill="#374151" /> <!-- Eye R -->
+                    <path d="M47 55 Q50 58 53 55" stroke="#374151" stroke-width="2" fill="none" /> <!-- Mouth -->
+                    
+                    <!-- Tail (Mixed) -->
+                    <path class="cat-tail" d="M75 100 Q90 90 90 70" stroke="#1f2937" stroke-width="6" fill="none" stroke-linecap="round" /> <!-- Black Tail -->
+                </g>
+                
+                <!-- Fixed Heart Between - Perfectly Centered -->
+                <path d="M105 55 
+                         C 105 50, 95 40, 85 45 
+                         C 75 50, 75 65, 105 85 
+                         C 135 65, 135 50, 125 45 
+                         C 115 40, 105 50, 105 55 Z" 
+                      fill="#ec4899" 
+                      class="heart-pulse" />
+            </svg>
+        </div>
+
+        <h1 class="text-3xl md:text-5xl text-pink-600 mb-2 md:mb-4 drop-shadow-sm">
+            Valentine Date?
+        </h1>
+        
+        <p class="text-gray-700 text-base md:text-lg mb-6 md:mb-8 font-semibold">
+            Would you go out with me this Valentine's? 🌹
+        </p>
+
+        <div class="flex flex-col md:flex-row gap-4 justify-center items-center w-full relative z-10 min-h-[60px]">
+            <!-- Yes Button -->
+            <button onclick="handleYes()" class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-110 active:scale-95 z-10 text-lg md:text-xl w-32 md:w-32">
+                Yes!
+            </button>
+
+            <!-- No Button (The Runaway) -->
+            <button id="noBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-700 font-bold py-3 px-8 rounded-full shadow-lg transition-all duration-100 z-50 w-32 absolute md:relative">
+                Cancel
+            </button>
+        </div>
+    </div>
+
+    <!-- Success Message (Hidden by default) -->
+    <div id="success-card" class="hidden fixed inset-0 flex items-center justify-center z-50 bg-pink-100/90 backdrop-blur-md px-4">
+        <div class="text-center">
+            <!-- Happy Cats SVG -->
+            <div class="flex justify-center mb-4">
+                 <svg class="w-48 h-48 md:w-64 md:h-64 animate-bounce" viewBox="0 0 200 150">
+                    <!-- Cat 1 (Happy - Gray) - Centered Group -->
+                    <g transform="translate(35, 40)"> <!-- Moved to fit center -->
+                        <path d="M25 80 Q25 40 50 40 Q75 40 75 80 L75 110 L25 110 Z" fill="#9ca3af" />
+                        <circle cx="50" cy="50" r="22" fill="#9ca3af" />
+                        <path d="M30 40 L25 15 L45 35 Z" fill="#9ca3af" />
+                        <path d="M70 40 L75 15 L55 35 Z" fill="#9ca3af" />
+                        <!-- Happy Eyes (Arcs) -->
+                        <path d="M38 48 Q43 43 48 48" stroke="#374151" stroke-width="2" fill="none" />
+                        <path d="M52 48 Q57 43 62 48" stroke="#374151" stroke-width="2" fill="none" />
+                        <!-- Blush -->
+                        <circle cx="38" cy="55" r="3" fill="#fca5a5" opacity="0.6"/>
+                        <circle cx="62" cy="55" r="3" fill="#fca5a5" opacity="0.6"/>
+                    </g>
+
+                    <!-- Cat 2 (Happy - Calico) - Centered Group -->
+                    <g transform="translate(95, 40)">
+                         <!-- Body Base -->
+                        <path d="M25 80 Q25 40 50 40 Q75 40 75 80 L75 110 L25 110 Z" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5" /> 
+                        <!-- Calico Patches Body -->
+                        <path d="M25 80 Q30 65 40 70 Q35 85 25 90 Z" fill="#f97316" /> 
+                        <path d="M60 110 L75 110 L75 85 Q65 95 60 110 Z" fill="#1f2937" />
+
+                        <!-- Head Base -->
+                        <circle cx="50" cy="50" r="22" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5" /> 
+                        <!-- Calico Patches Head -->
+                        <path d="M28 50 A 22 22 0 0 1 45 30 L 45 50 Z" fill="#f97316" opacity="0.9"/>
+                        
+                        <!-- Ears -->
+                        <path d="M30 40 L25 15 L45 35 Z" fill="#f97316" /> <!-- Left Orange -->
+                        <path d="M70 40 L75 15 L55 35 Z" fill="#1f2937" /> <!-- Right Black -->
+
+                        <!-- Happy Eyes (Arcs) -->
+                        <path d="M38 48 Q43 43 48 48" stroke="#374151" stroke-width="2" fill="none" />
+                        <path d="M52 48 Q57 43 62 48" stroke="#374151" stroke-width="2" fill="none" />
+                        <!-- Blush -->
+                        <circle cx="38" cy="55" r="3" fill="#fca5a5" opacity="0.6"/>
+                        <circle cx="62" cy="55" r="3" fill="#fca5a5" opacity="0.6"/>
+                    </g>
+                    
+                    <!-- Big Heart Above - Centered at X=115 -->
+                    <path d="M115 35 
+                             C 115 25, 100 10, 85 25 
+                             C 70 40, 90 70, 115 90 
+                             C 140 70, 160 40, 145 25 
+                             C 130 10, 115 25, 115 35 Z" 
+                          fill="#ec4899" class="heart-pulse" />
+                </svg>
+            </div>
+            
+            <h1 class="text-4xl md:text-6xl text-pink-600 mb-4">Yeayyy!</h1>
+            <p class="text-lg md:text-2xl text-gray-700 font-bold">See you soon! 🥰</p>
+            <p class="text-sm md:text-md text-gray-500 mt-4">(Screenshot this and send it to me!)</p>
+            <button onclick="location.reload()" class="mt-8 text-pink-500 underline hover:text-pink-700 cursor-pointer">Replay</button>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const mainCard = document.getElementById('main-card');
+        
+        function moveButton(e) {
+            if (noBtn.parentNode !== document.body) {
+                noBtn.style.width = noBtn.offsetWidth + 'px';
+                document.body.appendChild(noBtn);
+            }
+
+            const winWidth = window.innerWidth;
+            const winHeight = window.innerHeight;
+            
+            const rect = noBtn.getBoundingClientRect();
+            const btnWidth = rect.width;
+            const btnHeight = rect.height;
+            
+            const padding = 50;
+
+            let maxLeft = winWidth - btnWidth - padding;
+            let maxTop = winHeight - btnHeight - padding;
+            
+            const minLeft = padding;
+            const minTop = padding;
+
+            if (maxLeft < minLeft) maxLeft = minLeft;
+            if (maxTop < minTop) maxTop = minTop;
+
+            let mouseX = 0;
+            let mouseY = 0;
+
+            if (e) {
+                if (e.type === 'touchstart') {
+                    mouseX = e.touches[0].clientX;
+                    mouseY = e.touches[0].clientY;
+                } else {
+                    mouseX = e.clientX;
+                    mouseY = e.clientY;
+                }
+            }
+
+            let newX, newY;
+            let distance = 0;
+            
+            for (let i = 0; i < 15; i++) {
+                newX = Math.random() * (maxLeft - minLeft) + minLeft;
+                newY = Math.random() * (maxTop - minTop) + minTop;
+
+                const dx = newX - mouseX;
+                const dy = newY - mouseY;
+                distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance > 100) break;
+            }
+
+            newX = Math.min(Math.max(newX, minLeft), maxLeft);
+            newY = Math.min(Math.max(newY, minTop), maxTop);
+
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = newX + 'px';
+            noBtn.style.top = newY + 'px';
+            noBtn.style.zIndex = '100'; 
+            
+            noBtn.style.transform = 'none';
+        }
+
+        noBtn.addEventListener('mouseenter', moveButton); 
+        noBtn.addEventListener('touchstart', (e) => { 
+            e.preventDefault(); 
+            moveButton(e);
+        }, { passive: false }); 
+        
+        noBtn.addEventListener('click', (e) => { 
+            e.preventDefault();
+            moveButton(e);
+        });
+
+        function handleYes() {
+            const duration = 3000;
+            const end = Date.now() + duration;
+
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff0000', '#ff69b4', '#ffc0cb']
+            });
+
+            mainCard.style.display = 'none';
+            if (noBtn.parentNode === document.body) {
+                noBtn.style.display = 'none';
+            }
+            
+            const successCard = document.getElementById('success-card');
+            successCard.classList.remove('hidden');
+            
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    shapes: ['heart'],
+                    colors: ['#ff0000', '#ff69b4']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    shapes: ['heart'],
+                    colors: ['#ff0000', '#ff69b4']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-bg');
+            heart.innerHTML = '❤';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            
+            document.getElementById('hearts-container').appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 6000);
+        }
+        setInterval(createHeart, 300);
+
+    </script>
+</body>
+</html>
